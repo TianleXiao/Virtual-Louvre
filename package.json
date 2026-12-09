@@ -1,0 +1,20 @@
+{
+  "name": "virtual-louvre",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Immersive, adaptive multi-device WebGL museum experience powered by Three.js",
+  "scripts": {
+    "dev": "python -m http.server 8080",
+    "build:assets": "node tools/optimize-sculptures.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "draco3dgltf": "^1.5.7",
+    "meshoptimizer": "^0.21.0",
+    "sharp": "^0.33.5",
+    "three": "0.170.0"
+  }
+}

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le Louvre Virtuel — 卢浮宫虚拟博物馆</title>
+  <style>
+    :root {
+      --bg: #070709;
+      --card: #0f1014;
+      --gold: #d4af37;
+      --gold-bright: #f2d574;
+      --sage: #8fa889;
+      --text: #f3efe6;
+      --muted: #9d978c;
+      --border: rgba(212, 175, 55, 0.2);
+      --serif: 'Cormorant Garamond', 'Playfair Display', 'Songti SC', 'Noto Serif SC', Georgia, 'Times New Roman', serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Roboto, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.11), transparent 56%),
+                  radial-gradient(ellipse at 85% 90%, rgba(143, 168, 137, 0.08), transparent 50%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 20px 28px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: rgba(16, 16, 20, 0.8);
+      color: var(--text);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ctrl-pill:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .ctrl-pill select {
+      background: transparent;
+      border: none;
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ctrl-pill select option {
+      background: #141418;
+      color: #f3efe6;
+    }
+
+    header {
+      text-align: center;
+      margin: 26px 0 32px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 6vw, 4.4rem);
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 6px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      letter-spacing: 0.04em;
+    }
+
+    .divider {
+      width: 68px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 22px auto 0;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1120px;
+      margin: auto 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    .exhibit-card {
+      position: relative;
+      min-height: 430px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 36px;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.32;
+      transform: scale(1.02);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .card-gallery .card-bg {
+      background-image: url('assets/paintings/liberty-leading-sd.webp');
+    }
+
+    .card-sculpture .card-bg {
+      background: radial-gradient(circle at 50% 25%, rgba(143, 168, 137, 0.32), rgba(20, 26, 22, 0.75) 60%, #0b0d0c 100%);
+      opacity: 0.85;
+    }
+
+    .card-sculpture .arch-graphic {
+      position: absolute;
+      top: 14%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 170px;
+      height: 195px;
+      border-radius: 90px 90px 0 0;
+      border: 1px solid rgba(143, 168, 137, 0.25);
+      background: linear-gradient(180deg, rgba(217, 199, 166, 0.12), transparent);
+      transition: transform 0.55s ease, border-color 0.35s ease;
+    }
+
+    .exhibit-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 8, 11, 0.15) 0%, rgba(8, 8, 11, 0.78) 58%, rgba(7, 7, 10, 0.96) 100%);
+      z-index: 1;
+    }
+
+    .exhibit-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--gold);
+      box-shadow: 0 28px 64px rgba(212, 175, 55, 0.14);
+    }
+
+    .exhibit-card:hover .card-bg {
+      transform: scale(1.08);
+      opacity: 0.46;
+    }
+
+    .card-sculpture:hover {
+      border-color: var(--sage);
+      box-shadow: 0 28px 64px rgba(143, 168, 137, 0.16);
+    }
+
+    .card-sculpture:hover .arch-graphic {
+      transform: translateX(-50%) scale(1.08);
+      border-color: rgba(143, 168, 137, 0.55);
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .room-meta {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .card-sculpture .room-meta {
+      color: var(--sage);
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: clamp(1.7rem, 2.8vw, 2.25rem);
+      font-weight: 400;
+      color: #fff;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #bbb5a9;
+      margin-bottom: 20px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #dcd6ca;
+    }
+
+    .enter-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .card-sculpture .enter-cta {
+      color: var(--sage);
+    }
+
+    .enter-cta span.arrow {
+      transition: transform 0.35s ease;
+    }
+
+    .exhibit-card:hover .enter-cta span.arrow {
+      transform: translateX(7px);
+    }
+
+    .features-strip {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feat-item {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .feat-title {
+      font-size: 0.82rem;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .feat-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      color: #66615a;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .exhibit-card { min-height: 360px; padding: 26px; }
+      .features-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 500px) {
+      .features-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="badge" id="device-badge">🖥 Detecting hardware...</div>
+    <div class="topbar-controls">
+      <label class="ctrl-pill">
+        <span data-t="quality">画质预设</span>:
+        <select id="lobby-quality">
+          <option value="auto" data-t="qAuto">自适应 (Auto)</option>
+          <option value="high" data-t="qHigh">极致 (High)</option>
+          <option value="medium" data-t="qMed">均衡 (Medium)</option>
+          <option value="low" data-t="qLow">流畅 (Low)</option>
+        </select>
+      </label>
+      <button class="ctrl-pill" id="lobby-lang">中 / EN</button>
+    </div>
+  </div>
+
+  <header>
+    <p class="eyebrow" data-t="eyebrow">Exposition Virtuelle</p>
+    <h1 data-t="title">Le Louvre</h1>
+    <p class="subtitle" data-t="subtitle">跨设备自适应 WebGL 沉浸式数字艺术博物馆</p>
+    <div class="divider"></div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <a href="grand-gallery.html" class="exhibit-card card-gallery">
+        <div class="card-bg"></div>
+        <div class="card-content">
+          <p class="room-meta" data-t="gWing">德农馆 · 红厅 700–711 室</p>
+          <h2 class="card-title" data-t="gTitle">大画廊 · Grande Galerie</h2>
+          <p class="card-desc" data-t="gDesc">漫步于威尼斯红锦缎壁面与凡尔赛拼花木地板之间，在天窗自然光与重点射灯交织下鉴赏《蒙娜丽莎》《加纳的婚礼》《自由引导人民》等 10 幅高清典藏油画。</p>
+          <div class="card-tags">
+            <span class="tag" data-t="gTag1">10 幅本地高清名画</span>
+            <span class="tag" data-t="gTag2">5× 笔触高清放大镜</span>
+            <span class="tag" data-t="gTag3">IBL 油画布与画框质感</span>
+          </div>
+          <span class="enter-cta"><span data-t="enter">进入展厅</span> <span class="arrow">→</span></span>
+        </div>
+      </a>
+
+      <a href="sculpture-gallery.html" class="exhibit-card card-sculpture">
+        <div class="card-bg"></div>
+        <div class="arch-graphic"></div>
+        <div class="card-content">
+          <p class="room-meta" data-t="sWing">叙利馆 · 完整 11 尊典藏全集</p>
+          <h2 class="card-title" data-t="sTitle">雕塑长廊 · Galerie des Plâtres</h2>
+          <p class="card-desc" data-t="sDesc">完整恢复全部 11 组高精度雕塑资产（含维纳斯、胜利女神、大卫、拉奥孔、思想者、帕加马祭坛浮雕与古典大理石胸像），支持写实原材质与古典石膏一键切换。</p>
+          <div class="card-tags">
+            <span class="tag" data-t="sTag1">全部 11 组雕塑完整恢复</span>
+            <span class="tag" data-t="sTag2">Draco + 双档 LOD 秒开</span>
+            <span class="tag" data-t="sTag3">原材质 / 石膏风切换</span>
+          </div>
+          <span class="enter-cta"><span data-t="enter">进入展厅</span> <span class="arrow">→</span></span>
+        </div>
+      </a>
+    </div>
+
+    <section class="features-strip">
+      <div class="feat-item">
+        <div class="feat-title" data-t="f1t">⚡ 全设备自适应画质</div>
+        <div class="feat-desc" data-t="f1d">自动识别 GPU/内存并实时监控帧率，动态缩放分辨率与 LOD 精度，低配手机也能流畅漫游。</div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-title" data-t="f2t">✦ 物理光学与真实尺度</div>
+        <div class="feat-desc" data-t="f2d">PMREM 环境反射 + ACES 色调映射 + 烘焙接触阴影 + 1.68m 真实人眼视高与防穿模碰撞。</div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-title" data-t="f3t">🧭 跨端操控与智能导览</div>
+        <div class="feat-desc" data-t="f3d">支持 WASD、拖拽环顾、FPS 锁定、点击地面传送、手机虚拟摇杆及一键最佳机位自动导览。</div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-title" data-t="f4t">🎧 空间声学与双语讲解</div>
+        <div class="feat-desc" data-t="f4d">Web Audio 展厅混响模拟空旷空间感，内置中英双语策展铭牌与语音导览解说。</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2026 Virtual Louvre Project • Self-Hosted Three.js &amp; Draco PBR Engine</footer>
+
+  <script type="module">
+    import { getLang, setLang } from './js/i18n.js';
+
+    const TEXT = {
+      zh: {
+        quality: '画质预设', qAuto: '自适应 (Auto)', qHigh: '极致 (High)', qMed: '均衡 (Medium)', qLow: '流畅 (Low)',
+        eyebrow: 'Exposition Virtuelle · 卢浮宫数字特展',
+        title: 'Le Louvre',
+        subtitle: '跨设备自适应 WebGL 沉浸式数字艺术博物馆',
+        gWing: '德农馆 · 红厅 700–711 室',
+        gTitle: '大画廊 · Grande Galerie',
+        gDesc: '漫步于威尼斯红锦缎壁面与凡尔赛拼花木地板之间，在天窗自然光与重点射灯交织下鉴赏《蒙娜丽莎》《加纳的婚礼》《自由引导人民》等 10 幅高清典藏油画。',
+        gTag1: '10 幅本地高清名画', gTag2: '5× 笔触高清放大镜', gTag3: 'IBL 油画布与画框质感',
+        sWing: '叙利馆 · 完整 11 组雕塑全集',
+        sTitle: '雕塑长廊 · Galerie des Plâtres',
+        sDesc: '完整恢复全部 11 组高精度雕塑资产（含维纳斯、胜利女神、大卫、拉奥孔、思想者、帕加马祭坛浮雕与古典大理石胸像），支持写实原材质与古典石膏一键切换。',
+        sTag1: '全部 11 组雕塑完整恢复', sTag2: 'Draco + 双档 LOD 秒开', sTag3: '原材质 / 石膏风切换',
+        enter: '进入展厅',
+        f1t: '⚡ 全设备自适应画质', f1d: '自动识别 GPU/内存并实时监控帧率，动态缩放分辨率与 LOD 精度，低配手机也能流畅漫游。',
+        f2t: '✦ 物理光学与真实尺度', f2d: 'PMREM 环境反射 + ACES 色调映射 + 烘焙接触阴影 + 1.68m 真实人眼视高与防穿模碰撞。',
+        f3t: '🧭 跨端操控与智能导览', f3d: '支持 WASD、拖拽环顾、FPS 锁定、点击地面传送、手机虚拟摇杆及一键最佳机位自动导览。',
+        f4t: '🎧 空间声学与双语讲解', f4d: 'Web Audio 展厅混响模拟空旷空间感，内置中英双语策展铭牌与语音导览解说。',
+        devPrefix: '当前设备推荐画质：',
+        tiers: { high: '极致 (High)', medium: '均衡 (Medium)', low: '流畅 (Low)' },
+      },
+      en: {
+        quality: 'Quality', qAuto: 'Auto', qHigh: 'High', qMed: 'Medium', qLow: 'Low',
+        eyebrow: 'Exposition Virtuelle · Digital Exhibition',
+        title: 'Le Louvre',
+        subtitle: 'Adaptive Multi-Device WebGL Digital Art Museum',
+        gWing: 'Denon Wing · Salle Rouge 700–711',
+        gTitle: 'Grande Galerie',
+        gDesc: 'Stroll across waxed Versailles parquet beneath Parisian skylights to experience 10 localized high-resolution Renaissance and Romantic masterpieces with Deep Zoom brushwork inspection.',
+        gTag1: '10 Local HD Masterpieces', gTag2: '5× Deep Zoom Inspector', gTag3: 'IBL Canvas & Gilded Frames',
+        sWing: 'Sully Wing · Complete 11-Asset Collection',
+        sTitle: 'Galerie des Plâtres',
+        sDesc: 'All 11 classical and modern 3D sculptural assets restored via Draco + progressive LOD streaming—including Venus de Milo, Winged Victory, David, Laocoön, Pergamon Altar & Classical Bust.',
+        sTag1: 'All 11 Sculptures Restored', sTag2: 'Draco + Dual-Tier LOD', sTag3: 'Authentic PBR / Plaster Toggle',
+        enter: 'Explore Hall',
+        f1t: '⚡ Adaptive Device Scaling', f1d: 'Auto-profiles GPU & memory with live FPS dynamic resolution scaling so every phone and desktop stays smooth.',
+        f2t: '✦ Physical Museum Realism', f2d: 'PMREM environment lighting, ACES filmic tone mapping, baked AO contact shadows & 1.68m human eye scale.',
+        f3t: '🧭 Universal Controls & Tour', f3d: 'WASD, mouse drag, optional FPS lock, click-to-move floor teleport, mobile joystick & guided best-angle tour.',
+        f4t: '🎧 Hall Acoustics & Audio Guide', f4d: 'Procedural museum reverb via Web Audio API paired with bilingual curatorial plaques and narrated audio guide.',
+        devPrefix: 'Calibrated for this device: ',
+        tiers: { high: 'High', medium: 'Medium', low: 'Low' },
+      },
+    };
+
+    function quickDetectTier() {
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent || '');
+      const cores = navigator.hardwareConcurrency || 4;
+      const mem = navigator.deviceMemory || (isMobile ? 4 : 8);
+      let sw = false;
+      try {
+        const c = document.createElement('canvas');
+        const gl = c.getContext('webgl2') || c.getContext('webgl');
+        const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+        const r = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+        if (/swiftshader|llvmpipe|software/i.test(r)) sw = true;
+      } catch (_) {}
+      if (sw || mem <= 2 || (isMobile && cores <= 4)) return { isMobile, tier: 'low' };
+      if (!isMobile && cores >= 8 && mem >= 8) return { isMobile, tier: 'high' };
+      return { isMobile, tier: 'medium' };
+    }
+
+    const hw = quickDetectTier();
+    let lang = getLang();
+
+    const qSel = document.getElementById('lobby-quality');
+    const savedQ = localStorage.getItem('virtual-louvre-quality-mode');
+    if (savedQ && ['auto', 'high', 'medium', 'low'].includes(savedQ)) qSel.value = savedQ;
+    qSel.addEventListener('change', () => localStorage.setItem('virtual-louvre-quality-mode', qSel.value));
+
+    function render() {
+      const pack = TEXT[lang] || TEXT.zh;
+      document.querySelectorAll('[data-t]').forEach((el) => {
+        const k = el.dataset.t;
+        if (pack[k]) el.textContent = pack[k];
+      });
+      document.getElementById('device-badge').textContent =
+        `${hw.isMobile ? '📱' : '🖥'} ${pack.devPrefix}${pack.tiers[hw.tier]}`;
+    }
+
+    document.getElementById('lobby-lang').addEventListener('click', () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      setLang(lang);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
