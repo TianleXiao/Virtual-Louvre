@@ -199,12 +199,18 @@ function buildArchitecture() {
   wallFront.receiveShadow = true;
   scene.add(wallFront);
 
-  // Entablature Cornice (all 4 walls)
+  // Entablature Cornice (all 4 walls + longitudinal beams above the Ionic colonnades)
   const corniceMat = new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.6 });
   [-1, 1].forEach((side) => {
     const cornice = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, ROOM_L), corniceMat);
     cornice.position.set(side * (ROOM_W / 2 - 0.35), ROOM_H - 0.2, 0);
     scene.add(cornice);
+
+    const colonnadeBeam = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, ROOM_L), corniceMat);
+    colonnadeBeam.position.set(side * 7.8, ROOM_H - 0.16, 0);
+    colonnadeBeam.castShadow = true;
+    colonnadeBeam.receiveShadow = true;
+    scene.add(colonnadeBeam);
   });
   [-1, 1].forEach((end) => {
     const corniceEnd = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W, 0.65, 0.85), corniceMat);
