@@ -199,16 +199,43 @@ function buildArchitecture() {
   wallFront.receiveShadow = true;
   scene.add(wallFront);
 
-  // Entablature Cornice
+  // Entablature Cornice (all 4 walls)
   const corniceMat = new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.6 });
   [-1, 1].forEach((side) => {
     const cornice = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, ROOM_L), corniceMat);
     cornice.position.set(side * (ROOM_W / 2 - 0.35), ROOM_H - 0.2, 0);
     scene.add(cornice);
   });
+  [-1, 1].forEach((end) => {
+    const corniceEnd = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W, 0.65, 0.85), corniceMat);
+    corniceEnd.position.set(0, ROOM_H - 0.2, end * (ROOM_L / 2 - 0.35));
+    scene.add(corniceEnd);
+  });
+
+  // Stone Skirting Baseboard (all 4 walls)
+  [-1, 1].forEach((side) => {
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, ROOM_L), pedestalTrimMat);
+    skirt.position.set(side * (ROOM_W / 2 - 0.05), 0.16, 0);
+    skirt.receiveShadow = true;
+    scene.add(skirt);
+  });
+  [-1, 1].forEach((end) => {
+    const skirtEnd = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W, 0.32, 0.14), pedestalTrimMat);
+    skirtEnd.position.set(0, 0.16, end * (ROOM_L / 2 - 0.05));
+    skirtEnd.receiveShadow = true;
+    scene.add(skirtEnd);
+  });
 
   // Barrel Vault with Central Daylight Skylight Ribbon
   const archR = ROOM_W / 2;
+
+  // Transverse Arch Ribs aligned with the 7 Ionic column bays
+  const ribGeo = new THREE.TorusGeometry(archR - 0.12, 0.22, 10, 36, Math.PI);
+  [30, 20, 10, 0, -10, -20, -30].forEach((z) => {
+    const rib = new THREE.Mesh(ribGeo, corniceMat);
+    rib.position.set(0, ROOM_H, z);
+    scene.add(rib);
+  });
   const vaultMat = new THREE.MeshStandardMaterial({
     color: 0xe2dcd0,
     roughness: 0.78,
