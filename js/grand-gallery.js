@@ -259,25 +259,25 @@ function createMuseumBench(x, z) {
 
 // 5. Museum Lighting (Cool 5500K Skylight vs Warm 3200K Artwork Spotlights)
 function setupLighting() {
-  const hemi = new THREE.HemisphereLight(0xdbe9ff, 0x3b2218, 0.72);
+  const hemi = new THREE.HemisphereLight(0xdbe9ff, 0x261510, 0.26);
   scene.add(hemi);
 
-  mainSunLight = new THREE.DirectionalLight(0xeef5ff, 0.95);
+  mainSunLight = new THREE.DirectionalLight(0xeef5ff, 0.38);
   mainSunLight.position.set(4, 24, 6);
   mainSunLight.castShadow = qualityManager.preset.shadows;
   mainSunLight.shadow.mapSize.set(qualityManager.preset.shadowMapSize, qualityManager.preset.shadowMapSize);
   mainSunLight.shadow.camera.left = -22;
   mainSunLight.shadow.camera.right = 22;
-  mainSunLight.shadow.camera.top = 38;
-  mainSunLight.shadow.camera.bottom = -38;
+  mainSunLight.shadow.camera.top = 40;
+  mainSunLight.shadow.camera.bottom = -40;
   mainSunLight.shadow.camera.near = 2;
-  mainSunLight.shadow.camera.far = 48;
+  mainSunLight.shadow.camera.far = 55;
   mainSunLight.shadow.bias = -0.0004;
   scene.add(mainSunLight);
 
-  // Subtle warm fill points along the central axis so walls glow authentically on Low tier
+  // Subtle warm fill points along the central axis
   [-22, 0, 22].forEach((z) => {
-    const fill = new THREE.PointLight(0xffdfb0, 12, 28, 1.5);
+    const fill = new THREE.PointLight(0xffdfb0, 4, 26, 1.6);
     fill.position.set(0, 7.6, z);
     scene.add(fill);
   });
@@ -380,8 +380,8 @@ function buildPaintings() {
     navigatorCtrl.registerInteractable(group, p);
     paintingMeshes.set(p.id, { mesh: canvasMesh, mat: canvasMat, currentTier: null, exhibit: p });
 
-    // Warm 3200K museum picture accent spotlight (shadow-free for high multi-device performance)
-    const spot = new THREE.SpotLight(0xffe7bd, 34, 18, Math.PI / 4.2, 0.55, 1.6);
+    // Dramatic warm 3200K museum picture accent spotlight
+    const spot = new THREE.SpotLight(0xffe7bd, 78, 22, Math.PI / 5.4, 0.48, 1.5);
     spot.position.copy(spotPos);
     spot.target = group;
     spot.castShadow = false;

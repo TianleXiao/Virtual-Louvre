@@ -318,11 +318,11 @@ function createStoneBench(x, z) {
 
 // 7. Museum Daylight + Warm Raking Spotlights
 function setupLighting() {
-  const hemi = new THREE.HemisphereLight(0xeef5ff, 0x8f826c, 0.85);
+  const hemi = new THREE.HemisphereLight(0xeef5ff, 0x4f473b, 0.32);
   hemi.position.set(0, 30, 0);
   scene.add(hemi);
 
-  mainSunLight = new THREE.DirectionalLight(0xfffaf0, 1.25);
+  mainSunLight = new THREE.DirectionalLight(0xfffaf0, 0.48);
   mainSunLight.position.set(6, 28, 10);
   mainSunLight.castShadow = qualityManager.preset.shadows;
   mainSunLight.shadow.mapSize.set(qualityManager.preset.shadowMapSize, qualityManager.preset.shadowMapSize);
@@ -337,7 +337,7 @@ function setupLighting() {
 
   // Subtle cool architectural skylight bounce points down the corridor
   [-24, 0, 24].forEach((z) => {
-    const fill = new THREE.PointLight(0xf6f1e6, 10, 34, 1.5);
+    const fill = new THREE.PointLight(0xf6f1e6, 3.5, 32, 1.6);
     fill.position.set(0, 10.2, z);
     scene.add(fill);
   });
@@ -525,8 +525,8 @@ async function loadAllSculptures() {
     ex._viewPos = new THREE.Vector3(x + ex.viewOffset.x, 1.68, z + ex.viewOffset.z);
     ex._lookTarget = new THREE.Vector3(x, ex.viewOffset.lookY, z);
 
-    // Warm museum raking spotlight (3200K contrast against 5500K skylight)
-    const spot = new THREE.SpotLight(0xffe6bc, 36, 22, Math.PI / 5.5, 0.6, 1.45);
+    // Dramatic warm museum raking spotlight (3200K contrast against dim ambient)
+    const spot = new THREE.SpotLight(0xffe6bc, 88, 26, Math.PI / 7.2, 0.45, 1.4);
     const spotOffsetX = x > 1 ? -2.2 : x < -1 ? 2.2 : 0;
     const spotOffsetZ = x === 0 ? 2.6 : 0;
     spot.position.set(x + spotOffsetX, ROOM_H - 0.6, z + spotOffsetZ);
