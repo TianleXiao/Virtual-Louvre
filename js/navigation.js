@@ -220,9 +220,13 @@ export class MuseumNavigator {
       if (!this.enabled) return;
 
       if (this.isPointerDown && e.pointerId === this.activeLookPointerId && !this.pointerControls.isLocked) {
-        const dx = e.clientX - this.lastPointerPos.x;
-        const dy = e.clientY - this.lastPointerPos.y;
+        const rawDx = e.clientX - this.lastPointerPos.x;
+        const rawDy = e.clientY - this.lastPointerPos.y;
         this.lastPointerPos = { x: e.clientX, y: e.clientY };
+
+        // Clamp per-event delta to prevent sudden angle snaps on pointer re-entry or high-DPI spikes
+        const dx = Math.max(-80, Math.min(80, rawDx));
+        const dy = Math.max(-80, Math.min(80, rawDy));
 
         if (Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y) > 5) {
           this.pointerMoved = true;
@@ -251,6 +255,13 @@ export class MuseumNavigator {
         }
       }
     });
+
+    // Guard against Chrome/Windows PointerLock movementX/Y spike bug
+    document.addEventListener('mousemove', (e) => {
+      if (this.pointerControls.isLocked && (Math.abs(e.movementX) > 120 || Math.abs(e.movementY) > 120)) {
+        e.stopImmediatePropagation();
+      }
+    }, true);
 
     // Click while in PointerLock FPS mode -> inspect center crosshair exhibit
     this.domElement.addEventListener('click', () => {
