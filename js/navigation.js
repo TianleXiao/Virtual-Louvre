@@ -129,6 +129,9 @@ export class MuseumNavigator {
   }
 
   togglePointerLock() {
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
     if (this.pointerControls.isLocked) {
       this.pointerControls.unlock();
     } else {
@@ -183,25 +186,25 @@ export class MuseumNavigator {
 
     document.addEventListener('keydown', (e) => {
       if (!this.enabled) return;
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
-      switch (e.code) {
-        case 'KeyW': case 'ArrowUp': this.keys.forward = true; this._cancelAutoMove(); break;
-        case 'KeyS': case 'ArrowDown': this.keys.backward = true; this._cancelAutoMove(); break;
-        case 'KeyA': case 'ArrowLeft': this.keys.left = true; this._cancelAutoMove(); break;
-        case 'KeyD': case 'ArrowRight': this.keys.right = true; this._cancelAutoMove(); break;
-        case 'KeyF':
-          if (!this._isTouchDevice()) this.togglePointerLock();
-          break;
-      }
+      if (!this.pointerControls.isLocked && e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+      const k = (e.key || '').toLowerCase();
+      if (e.code === 'KeyW' || e.code === 'ArrowUp' || k === 'w') { this.keys.forward = true; this._cancelAutoMove(); }
+      else if (e.code === 'KeyA' || e.code === 'ArrowLeft' || k === 'a') { this.keys.left = true; this._cancelAutoMove(); }
+      else if (e.code === 'KeyS' || e.code === 'ArrowDown' || k === 's') { this.keys.backward = true; this._cancelAutoMove(); }
+      else if (e.code === 'KeyD' || e.code === 'ArrowRight' || k === 'd') { this.keys.right = true; this._cancelAutoMove(); }
+      else if ((e.code === 'KeyF' || k === 'f') && !this._isTouchDevice()) { this.togglePointerLock(); }
     });
 
     document.addEventListener('keyup', (e) => {
-      switch (e.code) {
-        case 'KeyW': case 'ArrowUp': this.keys.forward = false; break;
-        case 'KeyS': case 'ArrowDown': this.keys.backward = false; break;
-        case 'KeyA': case 'ArrowLeft': this.keys.left = false; break;
-        case 'KeyD': case 'ArrowRight': this.keys.right = false; break;
-      }
+      const k = (e.key || '').toLowerCase();
+      if (e.code === 'KeyW' || e.code === 'ArrowUp' || k === 'w') this.keys.forward = false;
+      else if (e.code === 'KeyA' || e.code === 'ArrowLeft' || k === 'a') this.keys.left = false;
+      else if (e.code === 'KeyS' || e.code === 'ArrowDown' || k === 's') this.keys.backward = false;
+      else if (e.code === 'KeyD' || e.code === 'ArrowRight' || k === 'd') this.keys.right = false;
+    });
+
+    window.addEventListener('blur', () => {
+      this.keys.forward = this.keys.backward = this.keys.left = this.keys.right = false;
     });
 
     // Unified Pointer Events on Canvas (Drag to Look + Tap/Click Floor or Artwork)
