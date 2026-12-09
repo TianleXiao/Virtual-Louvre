@@ -211,6 +211,12 @@ function buildArchitecture() {
     colonnadeBeam.castShadow = true;
     colonnadeBeam.receiveShadow = true;
     scene.add(colonnadeBeam);
+
+    // Side-aisle ceiling slab connecting the colonnade beam to the outer wall
+    const aisleCeiling = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, ROOM_L), corniceMat);
+    aisleCeiling.position.set(side * 9.4, ROOM_H + 0.05, 0);
+    aisleCeiling.receiveShadow = true;
+    scene.add(aisleCeiling);
   });
   [-1, 1].forEach((end) => {
     const corniceEnd = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W, 0.65, 0.85), corniceMat);
